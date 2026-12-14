@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cargando Remís Empedrado...</title>
+    <script>
+        fetch('url.txt?t=' + Date.now())
+            .then(r => r.text())
+            .then(url => window.location.replace(url.trim()));
+    </script>
+</head>
+<body style="font-family:sans-serif; text-align:center; padding-top:50px;">
+    <h3>🚕 Conectando con la parada del Acceso...</h3>
+</body>
+</html>
