@@ -1,15 +1,57 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Cargando Remís Empedrado...</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remís Acceso Empedrado</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #f1f2f6; color: #2f3542; }
+        .card { max-width: 380px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .btn-wsp { display: inline-block; margin-top: 20px; padding: 18px 25px; background: #25D366; color: white; text-decoration: none; font-size: 18px; font-weight: bold; border-radius: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card" id="caja">
+        <h2>🚕 Conectando con la parada...</h2>
+        <p>Aguarde un segundo por favor.</p>
+    </div>
+
     <script>
+        const wspBase = "https://" + "wa.me/";
+        const urlWsp = wspBase + "5493794554210?text=Hola%20Carlos,%20estoy%20en%20el%20local%20del%20Acceso%20y%20necesito%20un%20remis";
+
+        function irAWhatsApp() {
+            document.getElementById("caja").innerHTML = `
+                <h2>⚡ Atención Directa</h2>
+                <p>El sistema automático está en mantenimiento por corte de energía, pero te atendemos al instante por WhatsApp:</p>
+                <a class="btn-wsp" href="${urlWsp}">PEDIR POR WHATSAPP AHORA</a>
+            `;
+            setTimeout(() => { window.location.replace(urlWsp); }, 1500);
+        }
+
         fetch('url.txt?t=' + Date.now())
             .then(r => r.text())
-            .then(url => window.location.replace(url.trim()));
+            .then(url => {
+                const destino = url.trim();
+                const controlador = new AbortController();
+                const limite = setTimeout(() => controlador.abort(), 4000);
+
+                // Verifica si la PC del local tiene luz e internet antes de redirigir
+                fetch(destino + '/estado?id=0', { signal: controlador.signal })
+                    .then(res => {
+                        clearTimeout(limite);
+                        if (res.ok) {
+                            window.location.replace(destino);
+                        } else {
+                            irAWhatsApp();
+                        }
+                    })
+                    .catch(() => {
+                        clearTimeout(limite);
+                        irAWhatsApp();
+                    });
+            })
+            .catch(() => irAWhatsApp());
     </script>
-</head>
-<body style="font-family:sans-serif; text-align:center; padding-top:50px;">
-    <h3>🚕 Conectando con la parada del Acceso...</h3>
 </body>
 </html>
