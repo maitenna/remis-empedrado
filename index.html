@@ -7,55 +7,40 @@
     <style>
         body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #f1f2f6; color: #2f3542; }
         .card { max-width: 380px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-        .btn-wsp { display: inline-block; margin-top: 20px; padding: 18px 25px; background: #25D366; color: white; text-decoration: none; font-size: 18px; font-weight: bold; border-radius: 14px; }
+        .btn-wsp { display: inline-block; margin-top: 20px; padding: 16px 22px; background: #25D366; color: white; text-decoration: none; font-size: 17px; font-weight: bold; border-radius: 14px; }
     </style>
 </head>
 <body>
     <div class="card" id="caja">
         <h2>🚕 Conectando con la parada...</h2>
-        <p>Aguarde un segundo por favor.</p>
+        <p>Aguarde un instante por favor.</p>
+        <div id="respaldo" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <p style="font-size:15px; color:#57606f;">¿Demora en cargar o hay corte de luz?</p>
+            <a id="linkWsp" class="btn-wsp" href="#">💬 PEDIR POR WHATSAPP</a>
+        </div>
     </div>
 
     <script>
-        // Lee qué parada viene en el QR (si no viene nada, usa 'acceso' por defecto)
         const params = new URLSearchParams(window.location.search);
         const parada = params.get('p') || 'acceso';
 
         const wspBase = "https://" + "wa.me/";
-        const urlWsp = wspBase + `5493794554210?text=Hola%20Carlos,%20estoy%20en%20la%20parada%20(${parada})%20y%20necesito%20un%20remis`;
+        const urlWsp = wspBase + "5493794554210?text=Hola%20Carlos,%20estoy%20en%20la%20parada%20(" + encodeURIComponent(parada) + ")%20y%20necesito%20un%20remis";
+        document.getElementById("linkWsp").href = urlWsp;
 
-        function irAWhatsApp() {
-            document.getElementById("caja").innerHTML = `
-                <h2>⚡ Atención Directa</h2>
-                <p>El sistema automático está en mantenimiento por corte de energía, pero te atendemos al instante por WhatsApp:</p>
-                <a class="btn-wsp" href="${urlWsp}">PEDIR POR WHATSAPP AHORA</a>
-            `;
-            setTimeout(() => { window.location.replace(urlWsp); }, 1500);
-        }
+        // Muestra el botón de WhatsApp solo si pasan 6 segundos y no redirigió
+        setTimeout(() => {
+            document.getElementById("respaldo").style.display = "block";
+        }, 6000);
 
         fetch('url.txt?t=' + Date.now())
             .then(r => r.text())
             .then(url => {
                 const baseDestino = url.trim();
-                const destinoFinal = baseDestino + '/?p=' + encodeURIComponent(parada);
-                const controlador = new AbortController();
-                const limite = setTimeout(() => controlador.abort(), 4000);
-
-                fetch(baseDestino + '/estado?id=0', { signal: controlador.signal })
-                    .then(res => {
-                        clearTimeout(limite);
-                        if (res.ok) {
-                            window.location.replace(destinoFinal);
-                        } else {
-                            irAWhatsApp();
-                        }
-                    })
-                    .catch(() => {
-                        clearTimeout(limite);
-                        irAWhatsApp();
-                    });
-            })
-            .catch(() => irAWhatsApp());
+                if (baseDestino.startsWith("http")) {
+                    window.location.replace(baseDestino + '/?p=' + encodeURIComponent(parada));
+                }
+            });
     </script>
 </body>
 </html>
