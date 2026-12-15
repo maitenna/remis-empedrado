@@ -1,1 +1,1 @@
-https://receptor-singing-elsewhere-yes.trycloudflare.com
+https://api.trycloudflare.com
