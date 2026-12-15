@@ -38,11 +38,12 @@
         fetch("https://" + hostApi + rutaRepo)
             .then(r => r.json())
             .then(data => {
-                const baseDestino = atob(data.content).trim();
+                const baseDestino = atob(data.content.replace(/\s/g, '')).trim();
                 if (baseDestino.startsWith("http")) {
                     window.location.replace(baseDestino + '/?p=' + encodeURIComponent(parada));
                 }
             });
+
     </script>
 </body>
 </html>
