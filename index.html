@@ -28,15 +28,16 @@
         const urlWsp = wspBase + "5493794554210?text=Hola%20Carlos,%20estoy%20en%20la%20parada%20(" + encodeURIComponent(parada) + ")%20y%20necesito%20un%20remis";
         document.getElementById("linkWsp").href = urlWsp;
 
-        // Muestra el botón de WhatsApp solo si pasan 6 segundos y no redirigió
         setTimeout(() => {
             document.getElementById("respaldo").style.display = "block";
         }, 6000);
 
-        fetch('url.txt?t=' + Date.now())
-            .then(r => r.text())
-            .then(url => {
-                const baseDestino = url.trim();
+        // Consulta en tiempo real a la API de GitHub (sin esperar los 2 minutos de caché de Pages)
+        const apiRepo = "https://" + "https://github.com" + Date.now();
+        fetch(apiRepo)
+            .then(r => r.json())
+            .then(data => {
+                const baseDestino = atob(data.content).trim();
                 if (baseDestino.startsWith("http")) {
                     window.location.replace(baseDestino + '/?p=' + encodeURIComponent(parada));
                 }
