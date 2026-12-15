@@ -32,9 +32,10 @@
             document.getElementById("respaldo").style.display = "block";
         }, 6000);
 
-        // Consulta en tiempo real a la API de GitHub (sin esperar los 2 minutos de caché de Pages)
-        const apiRepo = "https://" + "https://github.com" + Date.now();
-        fetch(apiRepo)
+        // Consulta en tiempo real a la API de GitHub sin demora de caché
+        const hostApi = "api." + "github.com";
+        const rutaRepo = "/repos/maitenna/remis-empedrado/contents/url.txt?t=" + Date.now();
+        fetch("https://" + hostApi + rutaRepo)
             .then(r => r.json())
             .then(data => {
                 const baseDestino = atob(data.content).trim();
@@ -45,3 +46,4 @@
     </script>
 </body>
 </html>
+
