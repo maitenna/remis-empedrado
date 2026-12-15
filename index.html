@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remís Acceso Empedrado</title>
+    <title>Remís Ya - Empedrado</title>
     <style>
         body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #f1f2f6; color: #2f3542; }
         .card { max-width: 380px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
@@ -17,8 +17,12 @@
     </div>
 
     <script>
+        // Lee qué parada viene en el QR (si no viene nada, usa 'acceso' por defecto)
+        const params = new URLSearchParams(window.location.search);
+        const parada = params.get('p') || 'acceso';
+
         const wspBase = "https://" + "wa.me/";
-        const urlWsp = wspBase + "5493794554210?text=Hola%20Carlos,%20estoy%20en%20el%20local%20del%20Acceso%20y%20necesito%20un%20remis";
+        const urlWsp = wspBase + `5493794554210?text=Hola%20Carlos,%20estoy%20en%20la%20parada%20(${parada})%20y%20necesito%20un%20remis`;
 
         function irAWhatsApp() {
             document.getElementById("caja").innerHTML = `
@@ -32,16 +36,16 @@
         fetch('url.txt?t=' + Date.now())
             .then(r => r.text())
             .then(url => {
-                const destino = url.trim();
+                const baseDestino = url.trim();
+                const destinoFinal = baseDestino + '/?p=' + encodeURIComponent(parada);
                 const controlador = new AbortController();
                 const limite = setTimeout(() => controlador.abort(), 4000);
 
-                // Verifica si la PC del local tiene luz e internet antes de redirigir
-                fetch(destino + '/estado?id=0', { signal: controlador.signal })
+                fetch(baseDestino + '/estado?id=0', { signal: controlador.signal })
                     .then(res => {
                         clearTimeout(limite);
                         if (res.ok) {
-                            window.location.replace(destino);
+                            window.location.replace(destinoFinal);
                         } else {
                             irAWhatsApp();
                         }
