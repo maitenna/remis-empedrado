@@ -1,1 +1,1 @@
-https://api.trycloudflare.com
+https://medicine-located-velvet-convergence.trycloudflare.com
