@@ -1,1 +1,1 @@
-https://intermediate-drums-adjustments-chances.trycloudflare.com
+https://api.trycloudflare.com
