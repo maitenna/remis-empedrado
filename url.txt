@@ -1,1 +1,1 @@
-https://yacht-ricky-guest-fellowship.trycloudflare.com
+https://api.trycloudflare.com
