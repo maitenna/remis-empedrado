@@ -1,1 +1,1 @@
-https://heart-education-bus-layers.trycloudflare.com
+https://api.trycloudflare.com
