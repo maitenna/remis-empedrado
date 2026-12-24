@@ -1,1 +1,1 @@
-https://collectible-imagine-tournament-growth.trycloudflare.com
+https://api.trycloudflare.com
