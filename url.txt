@@ -1,1 +1,1 @@
-https://logging-expect-valley-lighter.trycloudflare.com
+https://api.trycloudflare.com
