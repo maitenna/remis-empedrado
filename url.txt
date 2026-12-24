@@ -1,1 +1,1 @@
-https://cement-dns-slide-pockets.trycloudflare.com
+https://api.trycloudflare.com
