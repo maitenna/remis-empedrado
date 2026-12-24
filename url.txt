@@ -1,1 +1,1 @@
-https://identity-made-lite-sara.trycloudflare.com
+https://api.trycloudflare.com
