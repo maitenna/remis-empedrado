@@ -3,68 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Red de Móviles • Empedrado</title>
+    <title>Remís Ya - Empedrado</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 30px 15px; background: #1e272e; color: white; margin: 0; }
-        .box { max-width: 400px; margin: 30px auto; background: #2f3542; padding: 30px 20px; border-radius: 18px; border: 2px solid #ffc300; }
-        .spinner { border: 5px solid #57606f; border-top: 5px solid #ffc300; border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin: 20px auto; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .btn-wa { display: inline-block; background: #25D366; color: white; padding: 16px 22px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 18px; margin-top: 15px; width: 90%; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #f1f2f6; color: #2f3542; }
+        .card { max-width: 380px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .btn-wsp { display: inline-block; margin-top: 20px; padding: 16px 22px; background: #25D366; color: white; text-decoration: none; font-size: 17px; font-weight: bold; border-radius: 14px; }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h2 style="color:#ffc300; margin-top:0;">🚕 Red de Móviles Empedrado</h2>
-        <div class="spinner" id="spin"></div>
-        <p id="estado" style="font-size:18px;">Conectando con los móviles...</p>
-        <div id="fallback" style="display:none;">
-            <p style="font-size:16px; color:#dfe4ea;">Tocá el botón verde para pedir tu remís directo por WhatsApp:</p>
-            <a id="linkWaManual" href="#" class="btn-wa">💬 PEDIR POR WHATSAPP AHORA</a>
+    <div class="card" id="caja">
+        <h2 id="tituloEstado">🚕 Conectando con la parada...</h2>
+        <p id="subEstado">Aguarde un instante por favor.</p>
+        <div id="respaldo" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <p style="font-size:15px; color:#57606f;">Derivando tu pedido por WhatsApp...</p>
+            <a id="linkWsp" class="btn-wsp" href="#">💬 PEDIR POR WHATSAPP</a>
         </div>
     </div>
 
     <script>
-        var params = new URLSearchParams(window.location.search);
-        var parada = params.get("p") || "acceso";
+        const params = new URLSearchParams(window.location.search);
+        const parada = params.get('p') || 'acceso';
 
-        var usuarioGh = "maitenna";
-        var repoGh = "remis-empedrado";
-        var nroCentral = "5493794554210";
+        const wspBase = "https://" + "wa.me/";
+        const urlWsp = wspBase + "5493794554210?text=Hola%20Carlos,%20estoy%20en%20la%20parada%20(" + encodeURIComponent(parada) + ")%20y%20necesito%20un%20remis";
+        document.getElementById("linkWsp").href = urlWsp;
 
-        var textoWa = encodeURIComponent("Hola Carlos, necesito un remís en Empedrado. Estoy en parada: " + parada.toUpperCase());
-        var urlWa = "https://whatsapp.com" + nroCentral + "&text=" + textoWa;
-
-        document.getElementById("linkWaManual").href = urlWa;
-
-        function mostrarBotonWhatsApp() {
-            document.getElementById("spin").style.display = "none";
-            document.getElementById("estado").innerText = "⚠️ Vía rápida por WhatsApp";
-            document.getElementById("fallback").style.display = "block";
+        function derivarWhatsApp() {
+            document.getElementById("tituloEstado").innerText = "⚠️ Conectando por vía rápida...";
+            document.getElementById("respaldo").style.display = "block";
+            window.location.href = urlWsp;
         }
 
-        var relojCorte = setTimeout(mostrarBotonWhatsApp, 5000);
+        // Si en 5 segundos no logró redirigir al túnel, muestra el botón y salta solo a WhatsApp
+        const timerFallo = setTimeout(derivarWhatsApp, 5000);
 
-        var apiGithub = "https://github.com" + usuarioGh + "/" + repoGh + "/contents/url.txt?t=" + Date.now();
+        // Consulta en tiempo real a la API de GitHub sin demora de caché
+        const hostApi = "api." + "github.com";
+        const rutaRepo = "/repos/maitenna/remis-empedrado/contents/url.txt?t=" + Date.now();
+        fetch("https://" + hostApi + rutaRepo, { cache: "no-store" })
+            .then(r => {
+                if (!r.ok) throw new Error("Error API");
+                return r.json();
+            })
+            .then(data => {
+                const baseDestino = atob(data.content.replace(/\s/g, '')).trim();
+                if (!baseDestino.startsWith("http")) throw new Error("URL invalida");
 
-        fetch(apiGithub, {
-            headers: { "Accept": "application/vnd.github.v3.raw" },
-            cache: "no-store"
-        })
-        .then(function(r) {
-            if (!r.ok) throw new Error("Error API");
-            return r.text();
-        })
-        .then(function(url) {
-            var urlLimpia = url.trim();
-            if (urlLimpia.indexOf("http") !== 0) throw new Error("URL invalida");
+                // Verifica que el túnel esté vivo antes de mandar al cliente
+                const ctrl = new AbortController();
+                const abortId = setTimeout(() => ctrl.abort(), 3500);
 
-            clearTimeout(relojCorte);
-            window.location.replace(urlLimpia + "/?p=" + encodeURIComponent(parada));
-        })
-        .catch(function() {
-            clearTimeout(relojCorte);
-            mostrarBotonWhatsApp();
-        });
+                return fetch(baseDestino + "/favicon.ico", { mode: "no-cors", signal: ctrl.signal })
+                    .then(() => {
+                        clearTimeout(abortId);
+                        clearTimeout(timerFallo);
+                        window.location.replace(baseDestino + '/?p=' + encodeURIComponent(parada));
+                    });
+            })
+            .catch(() => {
+                clearTimeout(timerFallo);
+                derivarWhatsApp();
+            });
     </script>
 </body>
 </html>
