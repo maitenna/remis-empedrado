@@ -1,35 +1,11 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Red de Móviles • Empedrado</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #1e272e; color: white; margin: 0; }
-        .box { max-width: 400px; margin: 40px auto; background: #2f3542; padding: 30px 20px; border-radius: 18px; border: 2px solid #ffc300; }
-        .spinner { border: 5px solid #57606f; border-top: 5px solid #ffc300; border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin: 20px auto; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .btn-wa { display: inline-block; background: #25D366; color: white; padding: 15px 22px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 18px; margin-top: 15px; }
-    </style>
-</head>
-<body>
-    <div class="box">
-        <h2 style="color:#ffc300; margin-top:0;">🚕 Red de Móviles Empedrado</h2>
-        <div class="spinner" id="spin"></div>
-        <p id="estado" style="font-size:18px;">Conectando con los móviles disponibles...</p>
-        <div id="fallback" style="display:none;">
-            <p style="font-size:16px; color:#dfe4ea;">Derivando tu pedido directo a nuestra central de WhatsApp...</p>
-            <a id="linkWaManual" href="#" class="btn-wa">💬 PEDIR POR WHATSAPP AHORA</a>
-        </div>
-    </div>
-
     <script>
         const params = new URLSearchParams(window.location.search);
         const parada = params.get("p") || "acceso";
-        const telCentral = "5493794554210";
-        const textoWa = encodeURIComponent(`Hola Carlos, necesito un remís en Empedrado. Estoy en parada: ${parada.toUpperCase()}`);
-        const urlWa = "https://wa.me/" + 5493794554210?text= + textoWa;
-        
+        const dominioWa = "wa.me";
+        const nroCentral = "5493794554210";
+        const textoWa = encodeURIComponent("Hola Carlos, necesito un remís en Empedrado. Estoy en parada: " + parada.toUpperCase());
+        const urlWa = "https://" + dominioWa + "/" + nroCentral + "?text=" + textoWa;
+
         document.getElementById("linkWaManual").href = urlWa;
 
         function irAWhatsApp() {
@@ -39,36 +15,32 @@
             window.location.href = urlWa;
         }
 
-        // Si en 5 segundos no logró redirigir al servidor, abre WhatsApp automáticamente
         const relojCorte = setTimeout(irAWhatsApp, 5000);
 
         fetch("https://github.com" + Date.now(), {
             headers: { "Accept": "application/vnd.github.v3.raw" },
             cache: "no-store"
         })
-        .then(r => {
-            if (!r.ok) throw new Error("No se pudo leer url.txt");
+        .then(function(r) {
+            if (!r.ok) throw new Error("Error leyendo url.txt");
             return r.text();
         })
-        .then(url => {
+        .then(function(url) {
             const urlLimpia = url.trim();
-            if (!urlLimpia.startsWith("http")) throw new Error("URL inválida");
+            if (!urlLimpia.startsWith("http")) throw new Error("URL invalida");
 
-            // Verifica que el túnel esté realmente vivo antes de mandar al pasajero
             const controlador = new AbortController();
-            const idAbort = setTimeout(() => controlador.abort(), 3500);
+            const idAbort = setTimeout(function() { controlador.abort(); }, 3500);
 
             return fetch(urlLimpia + "/favicon.ico", { mode: "no-cors", signal: controlador.signal })
-                .then(() => {
+                .then(function() {
                     clearTimeout(idAbort);
                     clearTimeout(relojCorte);
-                    window.location.replace(`${urlLimpia}/?p=${encodeURIComponent(parada)}`);
+                    window.location.replace(urlLimpia + "/?p=" + encodeURIComponent(parada));
                 });
         })
-        .catch(() => {
+        .catch(function() {
             clearTimeout(relojCorte);
             irAWhatsApp();
         });
     </script>
-</body>
-</html>
