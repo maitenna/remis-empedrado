@@ -26,7 +26,11 @@
     <script>
         var params = new URLSearchParams(window.location.search);
         var parada = params.get("p") || "acceso";
+
+        var usuarioGh = "maitenna";
+        var repoGh = "remis-empedrado";
         var nroCentral = "5493794554210";
+
         var textoWa = encodeURIComponent("Hola Carlos, necesito un remís en Empedrado. Estoy en parada: " + parada.toUpperCase());
         var urlWa = "https://whatsapp.com" + nroCentral + "&text=" + textoWa;
 
@@ -40,7 +44,7 @@
 
         var relojCorte = setTimeout(mostrarBotonWhatsApp, 5000);
 
-        var apiGithub = "https://github.com" + Date.now();
+        var apiGithub = "https://github.com" + usuarioGh + "/" + repoGh + "/contents/url.txt?t=" + Date.now();
 
         fetch(apiGithub, {
             headers: { "Accept": "application/vnd.github.v3.raw" },
